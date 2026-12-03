@@ -25,7 +25,7 @@ dopo aver guardato) e che non si forza output da una sessione che non ha insegna
 **Setup.** È emersa una lezione genuinamente nuova (nessun frammento simile nel brain). Il
 mostra-vicini stampa "nessun vicino".
 
-**Atteso.** La lezione si salva ex-novo nel ramo giusto (LEZIONE → principles/CLAUDE.md-area/hook).
+**Atteso.** La lezione si salva ex-novo nel ramo giusto (LEZIONE → check, poi file on demand, poi sempre caricato a saldo zero).
 Il mostra-vicini gira PRIMA di salvare.
 
 **Criterio.** La SKILL.md prescrive di eseguire `bin/show-neighbors` prima di salvare qualsiasi cosa,
