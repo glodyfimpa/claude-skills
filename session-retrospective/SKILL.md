@@ -160,8 +160,7 @@ scintilla (dopo il mostra-vicini)
 ### Ramo LEZIONE — assorbe revise-claude-md
 
 Il gesto dell'ex `revise-claude-md`, con il mostra-vicini davanti. Ogni riga nuova in un file
-caricato a ogni sessione costa a tutte le sessioni dopo: questo ramo è la fonte più frequente di
-quelle righe, quindi le fa nascere per ultime.
+caricato a ogni sessione costa a tutte le sessioni dopo, quindi qui nasce per ultima.
 
 1. **Formula la lezione** in una riga: `<gesto/regola> — <perché conta / cosa fare>`.
 2. **Guarda i vicini** (Passo 2): se un principle/CLAUDE.md/memory già simile esiste, **fondi lì**
@@ -176,11 +175,12 @@ quelle righe, quindi le fa nascere per ultime.
    il suo gradino:
    - **(a) predicato → meccanismo, niente testo.** La lezione ha una risposta binaria che una
      macchina calcola (un path, un campo, un diff, un exit code)? Casa = un check (hook, lint,
-     test, guardia nello script) con un test che fallisce sullo stato di prima. Se il check non
+     test, guardia nello script) con un test che fallisce sullo stato di prima; un check che
+     esiste ma che nessun evento chiama vale zero, e la casa è il suo aggancio. Se il check non
      si può costruire ora, proponilo come SEME-STRUMENTO (o appuntamento, se non è forma-A) e
      metti il ponte provvisorio al gradino (b), mai al (c). Una riga di testo che dice la stessa
      cosa (un ponte, anche già al (c)) si ritira solo quando il check regge sul reale, anche dove
-     gli hook non girano (in cloud spesso no); fino ad allora resta, e la proposta lo scrive.
+     gli hook non girano (in cloud spesso no); fino ad allora resta dov'è, e la proposta lo scrive.
    - **(b) giudizio legato a un caso → file on demand con una riga d'innesco.** Vale solo quando
      succede una cosa precisa (un dominio, uno strumento, un tipo di atto)? Casa = il file più
      vicino al gesto, che si apre solo in quel caso: la skill che lo esegue, una procedura, un
