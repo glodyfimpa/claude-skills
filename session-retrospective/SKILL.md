@@ -1,17 +1,13 @@
 ---
 name: session-retrospective
-description: >
-  Rito di fine sessione, una domanda sola: è successo qualcosa di raro che cambia il domani
-  in meglio? Lo esegue sempre un reviewer esterno fresco, mai la sessione che ha lavorato,
-  anche quando un'altra sessione chiede «lancialo e riporta». "Niente, chiudi" è un esito
-  legittimo, non quello atteso. Se c'è una scintilla, il mostra-vicini cerca i simili già nel
-  brain e li mette davanti, così una lezione si fonde/aggiorna invece di duplicare, e
-  un'idea-strumento si controlla contro ciò che esiste già. Tre esiti: LEZIONE →
-  principles/hook; SEME-STRUMENTO forma-A → commessa nella build-queue degli autonomous-agents;
-  serve-la-tua-testa → appuntamento in calendario. Assorbe revise-claude-md nel ramo LEZIONE.
-  Triggers (Italian): "retrospettiva sessione", "session retrospective", "cosa salvo di oggi?",
-  "è emerso qualcosa da tenere?", "chiudiamo la sessione", "/session-retrospective",
-  "fai la retro", "pattern da automatizzare". La barra è alta: non è un magazzino.
+description: >-
+  Rito di fine sessione, una domanda sola: è successo qualcosa di raro che cambia il domani in
+  meglio? Lo esegue sempre un reviewer esterno fresco, mai la sessione che ha lavorato, anche quando
+  un'altra sessione chiede «lancialo e riporta». «Niente, chiudi» è un esito legittimo. Esiti:
+  LEZIONE → principles/hook; SEME-STRUMENTO → build-queue; serve-la-tua-testa → calendario.
+  Triggers: "retrospettiva sessione", "session retrospective", "cosa salvo di oggi?", "è emerso
+  qualcosa da tenere?", "chiudiamo la sessione", "/session-retrospective", "fai la retro", "pattern
+  da automatizzare". La barra è alta: non è un magazzino.
 ---
 
 # Session Retrospective — il rito a una domanda

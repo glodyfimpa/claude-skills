@@ -1,7 +1,10 @@
 ---
 name: java-spring-clean-code
-description: |
-  Standard di codice pulito per Java 8-21 LTS e Spring Boot 3. Applica principi Clean Code (KISS, DRY, YAGNI, SOLID), convenzioni di naming, gestione eccezioni, pattern di design e best practice Spring. Usa questo skill quando: (1) scrivi o revisioni codice Java/Spring, (2) fai refactoring per ridurre complessità, (3) crei nuove classi/metodi/test, (4) verifichi conformità SonarQube, (5) implementi architettura a layer Spring Boot. Trigger: "clean code", "refactoring", "code review", "best practice Java", "Spring Boot pattern", "ridurre complessità", "SonarQube".
+description: >-
+  Standard di codice pulito per Java 8-21 LTS e Spring Boot 3 (Clean Code, SOLID, naming, eccezioni,
+  pattern, architettura a layer, SonarQube). Usa quando scrivi, revisioni o rifattorizzi codice
+  Java/Spring o crei classi, metodi e test. Trigger: "clean code", "refactoring", "code review",
+  "best practice Java", "Spring Boot pattern", "ridurre complessità", "SonarQube".
 ---
 
 # Java/Spring Clean Code Standards
