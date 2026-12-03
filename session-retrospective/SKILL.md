@@ -166,26 +166,37 @@ quelle righe, quindi le fa nascere per ultime.
 1. **Formula la lezione** in una riga: `<gesto/regola> — <perché conta / cosa fare>`.
 2. **Guarda i vicini** (Passo 2): se un principle/CLAUDE.md/memory già simile esiste, **fondi lì**
    (aggiorna la riga, aggiungi l'occorrenza) invece di scriverne una nuova.
+   L'occorrenza va nel file di provenienza del vicino (se non ne ha, nel messaggio di commit),
+   mai nella regola. Vicino
+   che copre del tutto ma è stato violato di nuovo: nessun testo nuovo, il testo ha fallito;
+   porta quella riga al gradino (a) del passo 3.
 3. **Scegli la casa in quest'ordine**; scendi al gradino dopo solo se quello prima non regge, e
-   scrivi in una riga perché (vale anche quando fondi in un vicino):
+   scrivi in una riga perché (vale anche quando fondi in un vicino). Lezione mista: la parte
+   predicato va comunque al gradino (a), check o SEME-STRUMENTO; solo la parte giudizio sceglie
+   il suo gradino:
    - **(a) predicato → meccanismo, niente testo.** La lezione ha una risposta binaria che una
      macchina calcola (un path, un campo, un diff, un exit code)? Casa = un check (hook, lint,
-     test, guardia nello script) con un test che fallisce sullo stato di prima. Se una riga di
-     testo diceva già la stessa cosa, la proposta la ritira. Se il check non si può costruire
-     ora, proponilo come SEME-STRUMENTO e metti il ponte provvisorio al gradino (b), mai al (c).
+     test, guardia nello script) con un test che fallisce sullo stato di prima. Se il check non
+     si può costruire ora, proponilo come SEME-STRUMENTO (o appuntamento, se non è forma-A) e
+     metti il ponte provvisorio al gradino (b), mai al (c). Una riga di testo che dice la stessa
+     cosa (un ponte, anche già al (c)) si ritira solo quando il check regge sul reale, anche dove
+     gli hook non girano (in cloud spesso no); fino ad allora resta, e la proposta lo scrive.
    - **(b) giudizio legato a un caso → file on demand con una riga d'innesco.** Vale solo quando
      succede una cosa precisa (un dominio, uno strumento, un tipo di atto)? Casa = il file più
      vicino al gesto, che si apre solo in quel caso: la skill che lo esegue, una procedura, un
      gotcha, un file di lezioni on demand, una memory. Se nessuno lo aprirebbe al momento giusto,
      aggiungi una riga «quando X: apri Y» dove il lettore passa già; se quella riga sta in un file
-     sempre caricato, è un gradino (c).
+     sempre caricato, è un gradino (c). Al posto di quella riga può bastare un hook che, all'evento
+     giusto, apre il file o chiama la skill.
    - **(c) giudizio che serve a ogni turno → file sempre caricato, a saldo zero.** Solo se cambia
      il giudizio in qualunque sessione e dominio. Sempre caricati: `CLAUDE.md`/`AGENTS.md` del
      vault con i loro `@import`, i gusci d'area (`areas/<area>/AGENTS.md`/`CLAUDE.md`, per
      quell'area), l'indice `.brain/memory/MEMORY.md`, le description delle skill. Una riga entra
-     solo se ne esce una (fusa, spostata on demand, ritirata da un check): la proposta nomina la
-     riga che esce e i byte entranti e uscenti (`wc -c` prima e dopo), e il totale resta entro
-     `.brain/system/vault_lint/context-budget.json` (alzarlo spetta solo all'utente). Nessuna
+     solo se ne esce una (fusa, spostata on demand, ritirata da un check; una fusione che
+     riscrive un vicino conta se il saldo in byte è zero o meno): la proposta nomina la
+     riga che esce e i byte entranti e uscenti (`wc -c` prima e dopo), e il totale (somma dei
+     file di `always_loaded_files` in `.brain/system/vault_lint/session_health_check.py`) resta
+     entro `.brain/system/vault_lint/context-budget.json` (alzarlo spetta solo all'utente). Nessuna
      riga che esce → la lezione torna al gradino (b).
 4. **Mostra il diff** all'utente prima di scrivere (sezione + righe esatte, `+`/`~`, il gradino
    scelto e, al gradino (c), la riga che esce), poi applica
