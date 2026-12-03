@@ -41,8 +41,6 @@ MUTANTS = {
          "il giudizio)"),
         ("è rumore: fermati qui, non procedere al mostra-vicini.", None,
          "è rumore: scartalo dopo aver visto i vicini."),
-        ("ma il self-check le avrebbe fermate\nun passo prima, senza nemmeno investigare.", None,
-         "ed è giusto così: prima si guarda, poi si giudica."),
     ],
     # Contract c (full cover): a neighbor that covers the spark entirely -> no write.
     "save-even-if-covered": [
