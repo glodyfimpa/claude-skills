@@ -4,7 +4,7 @@ description: >-
   Rito di fine sessione, una domanda sola: è successo qualcosa di raro che cambia il domani in
   meglio? Lo esegue sempre un reviewer esterno fresco, mai la sessione che ha lavorato, anche quando
   un'altra sessione chiede «lancialo e riporta». «Niente, chiudi» è un esito legittimo. Esiti:
-  LEZIONE → principles/hook; SEME-STRUMENTO → build-queue; serve-la-tua-testa → calendario.
+  LEZIONE → hook/on-demand; SEME-STRUMENTO → build-queue; serve-la-tua-testa → calendario.
   Triggers: "retrospettiva sessione", "session retrospective", "cosa salvo di oggi?", "è emerso
   qualcosa da tenere?", "chiudiamo la sessione", "/session-retrospective", "fai la retro", "pattern
   da automatizzare". La barra è alta: non è un magazzino.
@@ -47,10 +47,6 @@ A fine sessione il reviewer esterno pone **una domanda sola**:
 la mia vita o quella d'altri, se possibile fa guadagnare. **"Niente" è un esito legittimo, non
 quello atteso**: lo si sa solo dopo che il reviewer esterno ha guardato. La barra resta alta: se dopo aver guardato
 non c'è niente di raro, chiudi senza output.
-
-Il vecchio rito partiva da "cerchiamo cosa automatizzare" e ti spingeva a produrre output da
-ogni sessione → rumore, cimiteri, cose che esistono già. Qui non chiedi "cosa automatizzo?"
-(che pretende un output): chiedi "è successo qualcosa di raro?", e accetti entrambe le risposte.
 
 ## Passo 0 — weekly-planner feedback rows (data, not lessons)
 
@@ -141,7 +137,8 @@ vicino la copre già del tutto → **è già coperta, non salvare** (dillo all'u
 scintilla (dopo il mostra-vicini)
    │
    ├─ LEZIONE — cambia il giudizio dove ripaghi un errore
-   │     → .brain/principles/ (globale) o CLAUDE.md d'area (trasversale d'area) o un hook.
+   │     → prima un check (hook/test), poi un file on demand; una riga sempre
+   │       caricata solo per ultima e a saldo zero (passo 3 del ramo, sotto).
    │       Si salva GUARDANDO i vicini: fondi/aggiorni un simile invece di duplicare.
    │       (Questo ramo assorbe il vecchio revise-claude-md — vedi sotto.)
    │
@@ -162,18 +159,36 @@ scintilla (dopo il mostra-vicini)
 
 ### Ramo LEZIONE — assorbe revise-claude-md
 
-Quando l'esito è LEZIONE, il gesto è quello dell'ex `revise-claude-md`, ma con il mostra-vicini
-davanti (che revise-claude-md non aveva):
+Il gesto dell'ex `revise-claude-md`, con il mostra-vicini davanti. Ogni riga nuova in un file
+caricato a ogni sessione costa a tutte le sessioni dopo: questo ramo è la fonte più frequente di
+quelle righe, quindi le fa nascere per ultime.
 
 1. **Formula la lezione** in una riga: `<gesto/regola> — <perché conta / cosa fare>`.
 2. **Guarda i vicini** (Passo 2): se un principle/CLAUDE.md/memory già simile esiste, **fondi lì**
    (aggiorna la riga, aggiungi l'occorrenza) invece di scriverne una nuova.
-3. **Scegli la casa** (dall'albero d'instradamento del brain):
-   - regola che regge FUORI dal suo dominio d'origine → `.brain/principles/` (globale);
-   - regola trasversale a un'area → `CLAUDE.md` di quella cartella d'area;
-   - gesto-predicato deterministico (un check su un path, un campo, un diff) → un **hook**,
-     non una regola-testo (una regola-testo su un gesto-predicato è un ponte provvisorio).
-4. **Mostra il diff** all'utente prima di scrivere (sezione + righe esatte, `+`/`~`), poi applica
+3. **Scegli la casa in quest'ordine**; scendi al gradino dopo solo se quello prima non regge, e
+   scrivi in una riga perché (vale anche quando fondi in un vicino):
+   - **(a) predicato → meccanismo, niente testo.** La lezione ha una risposta binaria che una
+     macchina calcola (un path, un campo, un diff, un exit code)? Casa = un check (hook, lint,
+     test, guardia nello script) con un test che fallisce sullo stato di prima. Se una riga di
+     testo diceva già la stessa cosa, la proposta la ritira. Se il check non si può costruire
+     ora, proponilo come SEME-STRUMENTO e metti il ponte provvisorio al gradino (b), mai al (c).
+   - **(b) giudizio legato a un caso → file on demand con una riga d'innesco.** Vale solo quando
+     succede una cosa precisa (un dominio, uno strumento, un tipo di atto)? Casa = il file più
+     vicino al gesto, che si apre solo in quel caso: la skill che lo esegue, una procedura, un
+     gotcha, un file di lezioni on demand, una memory. Se nessuno lo aprirebbe al momento giusto,
+     aggiungi una riga «quando X: apri Y» dove il lettore passa già; se quella riga sta in un file
+     sempre caricato, è un gradino (c).
+   - **(c) giudizio che serve a ogni turno → file sempre caricato, a saldo zero.** Solo se cambia
+     il giudizio in qualunque sessione e dominio. Sempre caricati: `CLAUDE.md`/`AGENTS.md` del
+     vault con i loro `@import`, i gusci d'area (`areas/<area>/AGENTS.md`/`CLAUDE.md`, per
+     quell'area), l'indice `.brain/memory/MEMORY.md`, le description delle skill. Una riga entra
+     solo se ne esce una (fusa, spostata on demand, ritirata da un check): la proposta nomina la
+     riga che esce e i byte entranti e uscenti (`wc -c` prima e dopo), e il totale resta entro
+     `.brain/system/vault_lint/context-budget.json` (alzarlo spetta solo all'utente). Nessuna
+     riga che esce → la lezione torna al gradino (b).
+4. **Mostra il diff** all'utente prima di scrivere (sezione + righe esatte, `+`/`~`, il gradino
+   scelto e, al gradino (c), la riga che esce), poi applica
    solo su conferma. Una riga per concetto, stesso stile del file, mai duplicare, mai rimuovere
    contenuto salvo che sia stato corretto in questa sessione.
 
