@@ -39,8 +39,39 @@ una riscrittura. Il gate previene quel debito mentre il costo di evitarlo è anc
 
 ## Gate 0 — è davvero il caso di una routine locale? (decidi PRIMA dei 7 criteri)
 
+### Passo 0 — cloud prima, locale solo con un blocco nominato (Glody, 04/12/2026)
+
+Ordine della decisione: **prima si controlla se può girare nel cloud (routine cloud, RemoteTrigger
+o `/schedule`); se può, è cloud. Locale solo se si applica un blocco della lista, e il blocco si
+scrive in una riga nel prompt o nella scheda** («locale perché: …»). Senza blocco nominato la forma
+locale non si sceglie. Ogni routine locale già attiva si rivede con lo stesso elenco: chi non ha
+blocchi diventa cloud (audit: `.brain/system/review/routine-cloud-o-locale-2026-12-04.md`).
+
+Blocchi validi (ognuno con la sua fonte, da non estendere a mente):
+
+1. **GDPR su repo brain**: una run cloud su `glodyfimpa/brain` clona l'intero repo con dati di terzi;
+   resta sul Mac finché le domande 1, 4 e 6 sono aperte ([[gdpr-agenti-dati-di-terzi-domande]];
+   Glody, 16/11/2026, in `gotcha-routine-scheduling` § «Claude Code Routines»).
+2. **Browser, Chrome, schermo o audio**: la run cloud non li ha (`gotcha-routine-scheduling`, «Cloud per default»).
+3. **MCP autenticato solo nell'app** (OAuth fatto nell'UI): vedi forma B sotto.
+4. **File fuori dal repo o credenziali locali** (`gotcha-routine-scheduling`, «Cloud per default»).
+5. **Host non raggiungibile dal sandbox cloud** (per esempio `api.telegram.org`, API arbitrarie): il proxy
+   CCR li blocca salvo environment Custom/Full, connector o bridge GitHub Actions
+   (`gotcha-routine-scheduling` § «Sandbox CCR»); se un ripiego esiste, non è un blocco.
+6. **Risorsa solo-launchd o solo-Mac** (job che serve un processo del SO, `launchd_label` in
+   `.brain/system/autonomy/routines.yaml`).
+
+Passo 0 superato (nessun blocco) → routine cloud, e questa skill non si applica. Migrando una
+routine locale esistente, la locale si disattiva (non si cancella) alla creazione della cloud e si
+**cancella dopo la prova** (Glody, 04/12/2026: «se quello cloud funziona, si cancella quello locale»):
+data = prima run + 14 giorni (se la routine gira meno di una volta a settimana, dopo 3 run cloud
+verdi); prova = run cloud verdi nel suo log. Il passo ha una riga nel registro impegni
+(`python -m vault_lint.impegni`, chi agente, entro la data, prova «N run cloud verdi; locale
+cancellato, sha»), così non si dimentica. Con almeno un
+blocco, prosegui qui sotto per scegliere tra le forme locali.
+
 Prima di applicare i criteri di portabilità, decidi *in quale forma* va costruita la
-routine. Esistono tre forme, e si scelgono in base a UNA domanda: **la routine ha bisogno
+routine locale. Esistono tre forme, e si scelgono in base a UNA domanda: **la routine ha bisogno
 di un MCP che è autenticato interattivamente dentro l'app Claude** (Notion/Calendar/Gmail
 collegati cliccando in Claude Desktop, sessione OAuth viva nell'app)?
 
