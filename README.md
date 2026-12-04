@@ -8,7 +8,7 @@
 
 A collection of Claude skills for productivity and business automation.
 
-Standalone skills covering GTD planning, energy-adaptive scheduling, Java clean code standards, bash portability linting, session retrospective analysis, agent-team orchestration, PA bureaucratic assistance (form filling, data vault, legal clause analysis), Italian forfettario tax calculation, and a portability gate for locally-scheduled routines. Each skill auto-detects available MCP tools on first run and configures itself accordingly.
+Standalone skills covering GTD planning, energy-adaptive scheduling, Java clean code standards, bash portability linting, session retrospective analysis, agent-team orchestration, PA bureaucratic assistance (form filling, data vault, legal clause analysis), and Italian forfettario tax calculation. Each skill auto-detects available MCP tools on first run and configures itself accordingly.
 
 ## Skills
 
@@ -24,7 +24,6 @@ Standalone skills covering GTD planning, energy-adaptive scheduling, Java clean 
 | [pa-form-filler](./pa-form-filler/) | Compila form di portali PA italiani con browser automation (Playwright→Chrome→Computer Use). Scansiona FAQ PDF per identificare i soli campi obbligatori per legge, gestisce ID dinamici Keycloak con strategia label-first + catalog fallback, salva progressi con checkpoint per resistere a timeout di sessione. |
 | [pa-legal-clause-analyzer](./pa-legal-clause-analyzer/) | Analizza autocertificazioni PA italiane, estrae riferimenti normativi (art. X, comma Y D.L. Z/YYYY), incrocia con il profilo pa-data-vault per identificare clausole di esonero applicabili. Output: tabella markdown Clausola/Obbligatoria?/Norma/Valore suggerito. |
 | [forfettario-tax-calculator](./forfettario-tax-calculator/) | Calcolatore deterministico per un libero professionista in regime forfettario, con regole certificate sulle istruzioni Redditi PF e sulle circolari INPS: imposta sostitutiva e contributi Gestione Separata dagli incassi dell'anno (deducendo i contributi versati nell'anno), coefficiente per codice ATECO, sanzione del ravvedimento INPS e quanto reddito coprono gli acconti già versati. Script Python con test. |
-| [portable-local-routine](./portable-local-routine/) | Gate di portabilità per routine/agenti schedulati locali (script launchd/cron, non cloud). 7 criteri (path assoluti, shebang, scheduler OS-detect, segreti clonabili, preflight+set -e, niente bridge cloud, fire diagnosticabile) in due modalità: build (checklist mentre costruisci) e audit (report `[OK]/[FIX]/[N/A]` su una routine esistente). Check + report, no auto-fix. Distinta da bash-portability-linter (sintassi) per l'asse "schedulato o no". |
 
 ## Usage
 
@@ -101,9 +100,6 @@ claude-skills/
 │   │   └── forfettario_calc.py                      calculate(), coefficiente_per_ateco(), ravvedimento, acconti
 │   └── tests/
 │       └── test_forfettario_calc.py                 certified-rules tests (15, unittest)
-├── portable-local-routine/
-│   ├── SKILL.md                                     portability gate for locally-scheduled routines
-│   └── README.md                                    7 criteria + Gate 0 (form A/B/C) summary
 ├── scripts/
 │   └── validate-skills.py                           skill structure validator (frontmatter name/description), run in CI
 ├── tests/
@@ -114,7 +110,7 @@ claude-skills/
 └── README.md
 ```
 
-13 skills, 14 automation scripts, 6 reference files, 1 template, 1 installer, 19 + 20 + 13 bats tests, 31 sync.sh tests, 15 + 19 + 21 pytest. No plugin infrastructure.
+12 skills, 14 automation scripts, 6 reference files, 1 template, 1 installer, 19 + 20 + 13 bats tests, 31 sync.sh tests, 15 + 19 + 21 pytest. No plugin infrastructure.
 
 CI also runs `scripts/validate-skills.py` on every pull request: each top-level folder with a `SKILL.md` must open with YAML frontmatter whose `name` is a string equal to the folder name and whose `description` is a non-empty string, with no duplicate keys. Its 21 fixture tests live in `tests/test_validate_skills.py` (pytest).
 
