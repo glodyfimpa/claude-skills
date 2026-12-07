@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""reviewer-brief: the whole prompt of a session-retrospective reviewer.
+
+The session under review launches its own reviewer, so it must not write the brief:
+a summary or a list of frictions would hand the reviewer its point of view. This command
+takes ids and paths only, no free text, and the session passes its output unchanged.
+
+Usage:
+    reviewer-brief --session ID [--role ritual|effects] [--transcript FILE]
+
+The transcript is <projects>/*/<ID>.jsonl, <projects> = $RETRO_PROJECTS_DIR or
+~/.claude/projects. The report goes in $RETRO_REPORT_DIR, else <vault>/.brain/system/retro,
+else ~/.claude/retro. Exit 64 on wrong arguments, 1 when the transcript is not found.
+"""
+import argparse
+import datetime
+import os
+import re
+import sys
+from pathlib import Path
+
+SKILL_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL_DIR))
+import neighbors  # noqa: E402
+
+BRIEF = """\
+You are the external reviewer of a session you took no part in.
+Read the skill file and follow its section «Il revisore» for your role.
+
+skill: {skill}
+transcript: {transcript}
+session: {session}
+role: {role}
+report: {report}
+"""
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(64, f"reviewer-brief: {message}\n")
+
+
+def session_id(value):
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        raise argparse.ArgumentTypeError("a session id has no spaces or punctuation")
+    return value
+
+
+def find_transcript(session):
+    root = Path(os.environ.get("RETRO_PROJECTS_DIR") or Path.home() / ".claude" / "projects")
+    found = sorted(root.glob(f"*/{session}.jsonl"), key=lambda p: p.stat().st_mtime)
+    return found[-1] if found else None
+
+
+def report_dir():
+    if os.environ.get("RETRO_REPORT_DIR"):
+        return Path(os.environ["RETRO_REPORT_DIR"])
+    home = os.path.expanduser("~")
+    in_vault = Path(neighbors.default_vault(os.getcwd(), home)) / ".brain" / "system"
+    return in_vault / "retro" if in_vault.is_dir() else Path(home) / ".claude" / "retro"
+
+
+def new_report(session, role):
+    """A path not taken yet: a second retro of the same day must not erase the first."""
+    part = "-effects" if role == "effects" else ""
+    stem = f"retro-{session[:8]}{part}-{datetime.date.today().isoformat()}"
+    path, n = report_dir() / f"{stem}.md", 2
+    while path.exists():
+        path, n = report_dir() / f"{stem}-{n}.md", n + 1
+    return path
+
+
+def main(argv=None):
+    parser = Parser(allow_abbrev=False)
+    parser.add_argument("--session", required=True, type=session_id)
+    parser.add_argument("--role", choices=("ritual", "effects"), default="ritual")
+    parser.add_argument("--transcript", type=Path)
+    args = parser.parse_args(argv)
+
+    transcript = args.transcript or find_transcript(args.session)
+    if transcript is None or not transcript.is_file():
+        print(f"reviewer-brief: no transcript for {args.session}; pass --transcript FILE",
+              file=sys.stderr)
+        return 1
+    print(BRIEF.format(skill=SKILL_DIR / "SKILL.md", transcript=transcript.absolute(),
+                       session=args.session,
+                       role=args.role, report=new_report(args.session, args.role)), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

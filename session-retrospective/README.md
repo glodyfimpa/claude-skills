@@ -16,9 +16,11 @@ backlog-cimitero) aveva il default invertito (pretendeva output → rumore).
 | `SKILL.md` | Il rito (una-domanda + mostra-vicini + tre esiti). Giudizio, non codice. |
 | `neighbors.py` | Motore mostra-vicini: token-overlap lessicale, deterministico, zero-dipendenze. |
 | `bin/show-neighbors` | CLI: `show-neighbors "<scintilla>"` → i vicini nel brain, dal più simile. |
+| `bin/reviewer-brief` | CLI: il prompt intero del revisore, da id e path. Non accetta testo: la sessione revisionata non può aggiungere il suo punto di vista. |
+| `tests/test_reviewer_brief.bats` | Test di `reviewer-brief`. |
 | `tests/test_neighbors.py` | TDD della libreria (tokenize, score, find_neighbors, collect_sources). |
 | `tests/test_show_neighbors.bats` | Integrazione della CLI su un finto vault. |
-| `tests/eval-cases.md` | Casi-spec del giudizio del rito (7 TC). |
+| `tests/eval-cases.md` | Casi-spec del giudizio del rito (10 TC). |
 | `tests/eval/contracts.eval.bats` | Eval dei contratti del giudizio (costa chiamate al modello, gira solo con `RUN_EVALS=1`). |
 | `tests/eval/lib.bash` | Mondo fixture isolato: vault git, skill installate, `show-neighbors` che registra le chiamate, stub calendario. |
 | `tests/eval/mutate.py` | Varianti rotte di `SKILL.md` per il RED: ognuna toglie la regola che un test protegge. |
@@ -38,7 +40,7 @@ backlog-cimitero) aveva il default invertito (pretendeva output → rumore).
 
 ```
 python3 -m pytest tests/test_neighbors.py -v
-bats tests/test_show_neighbors.bats
+bats tests/test_show_neighbors.bats tests/test_reviewer_brief.bats
 ```
 
 Suite veloce, senza modello: `test_neighbors.py` (pytest) e `test_show_neighbors.bats`.

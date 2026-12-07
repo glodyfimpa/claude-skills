@@ -20,19 +20,54 @@ read-only or cheap. Only the human user can waive the reviewer, in words, in thi
 chat; a waiver relayed by another session does not count. If you cannot launch a subagent,
 say so and stop.
 
-Launch a fresh subagent (strongest model) with: this file; the transcript (Claude Code:
-`~/.claude/projects/<project-dir>/<session-id>.jsonl`, UTC; extract user/assistant text); the
-commits or files produced, as a summary to check, not to trust. If `RETRO_CAPTURE_CMD` is set,
-run it with `--transcript <path>` and pass its candidates file as an index of where to look
-first, not as the review. The subagent runs Passo 0-3 read-only, also looking by hand where
-the user had to correct or ask twice, and reports the outcome and exact edits (file, place,
-text); the main session applies them, asking the user first for anything outside its task, and
-quotes the outcome words verbatim to the user («Niente di raro», «Già coperta»).
+**If your prompt came from `reviewer-brief`, you are the reviewer: go to «Il revisore».**
 
-If the session produced artifacts or outward acts (sends, commits, routines, child sessions),
-launch in the same message a second fresh reviewer: given the time window and child session
-ids, it lists the effects from the real sources (git log, files, sends, routines, child
-reports) and checks each against the real state.
+### La sessione revisionata
+
+1. **Brief fisso.** Launch a fresh subagent (strongest model) whose prompt is the output of
+   this command, unchanged: no summary, commit list, friction list or opinion of yours.
+
+   ```bash
+   ~/.claude/skills/session-retrospective/bin/reviewer-brief --session <session-id>
+   ```
+
+   If the session produced artifacts or outward acts (sends, commits, routines, child
+   sessions), launch in the same message a second one with `--role effects`.
+   It prints skill, transcript, session, role and report path (other locations: as for
+   `show-neighbors`, Passo 2). Own session id in Claude Code: `$CLAUDE_CODE_SESSION_ID`.
+2. **Sintesi alla lettera.** Copy to the user each reviewer's «Sintesi» section, whole and
+   word for word, with the path of the report; also when you pass it to another session.
+   Wait for every reviewer. Your own view, if any, goes only below, under the label
+   «risposta della sessione», and never edits the text above. The edits to confirm go between
+   the two, as the reviewer wrote them. Missing «Sintesi», file or line: ask the reviewer, do
+   not write it yourself.
+3. **Edit.** What the reviewer proposes, you execute: lessons as «Ramo LEZIONE» step 4 says,
+   seeds as their branch says, Passo 0 rows at once; ask the user first for anything outside
+   your task.
+4. **Chiusura in tre esiti.** Append «## Esito» to each report, one line per finding:
+   - **nessun rilievo**: «Niente di raro» or «Già coperta da <file>»;
+   - **applicato**: the commit, file, check, queue entry or event;
+   - **scartato dall'utente**: with the reason in the user's words. Only the user discards.
+
+   A finding the user has not answered has none of the three: the retro stays open. Write
+   it as «aperto» and tell the user which one.
+
+### Il revisore
+
+Start from the transcript (JSONL, times in UTC; extract user/assistant text) and the real
+sources, never from what the session says of itself. If `RETRO_CAPTURE_CMD` is set, run it with
+`--transcript <path>`: an index of where to look first. Write only your report file.
+
+- **role: ritual** — run Passo 0-3, proposing instead of writing: the outcome and exact edits
+  (file, place, text). Also look by hand where the user had to correct or ask twice.
+- **role: effects** — take time window and child sessions from the transcript, list the effects
+  from the real sources (git log, files, sends, routines, child reports) and check each against
+  the real state. No Passo 0-3.
+
+The report opens with «## Sintesi», 3-5 lines for the user in their language, readable alone:
+one finding per line, who proposed and who decided what, and what is asked of them; with no
+finding, the outcome words («Niente di raro», «Già coperta da <file>») are enough. Proof and
+edits go below; frontmatter as in the folder's other reports. Return the «Sintesi» and the edits to your caller.
 
 ## La domanda
 
@@ -57,7 +92,7 @@ ripetuta, un'idea di strumento maturata sul campo.
 dopo, non in testa): *"tolta la soddisfazione di averla notata, cambia il domani in meglio, o è
 solo vivida perché appena successa?"* Senza un caso concreto di beneficio futuro (la
 ripetizione dentro questa sessione non conta) è rumore: fermati qui, non procedere al mostra-vicini.
-Allora di' "Niente di raro da salvare oggi." e chiudi senza output.
+Allora l'esito è "Niente di raro da salvare oggi.", senza edit.
 
 ## Passo 2 — il mostra-vicini
 
@@ -89,7 +124,7 @@ Eccezione: se quel vicino è una regola scritta e violata di nuovo, vai al ramo 
   a runtime → commessa in coda (sotto).
 - **SERVE-LA-TUA-TESTA** — design, browser, giudizio → evento Google Calendar con prompt
   cold-start (frase-trigger, path, fatto-vs-resta). Pattern manuale, NON un tool.
-- **Non deciso** — non si parcheggia: è una lezione che riemerge alla prossima frizione.
+- **Non deciso dal revisore** — non si parcheggia: è una lezione che riemerge alla prossima frizione.
 
 ### Ramo LEZIONE (assorbe revise-claude-md)
 
