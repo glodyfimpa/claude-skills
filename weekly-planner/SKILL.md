@@ -228,7 +228,9 @@ unresolved captures from Phase 1a. An old open item is not high priority for bei
 reached, or it has no value this week and no real later date) is never deleted here: mark it
 `[-]` for the Phase 3 proposal, with the reason and the proof (the commit, the deliverable, the
 session that carried it, or the user's decision with its source). Phase 4 deletes it only
-after the OK (Guard 2).
+after the OK (Guard 2). Only the user's own events qualify: an event organized by someone else, an
+invitation the user was sent, or an event on a shared or another person's calendar is never a `[-]`
+(if it seems stale, list it under conflicts as a question, without a deletion row).
 
 **The two work fascia — ONLY two, distinct, read from the config, never typed here:**
 `work_morning_block` and `work_afternoon_block` in the life-os config; the day's cap is
@@ -381,7 +383,7 @@ named here writes it:
 |---|---|---|
 | `proposto` | Phase 3, before the gate | shown at the gate, no answer yet |
 | `approvato` / `escluso` | this step, right after the OK | the user's answer for that row: a plain "ok" or "ok tutte" approves every `proposto` row, "ok tranne D2, T1" excludes those; until a row's action has run, a later answer may still turn `approvato` into `escluso` |
-| `elencato` | "Calendar deletions", propose mode | listed for the user to delete by hand |
+| `elencato` | "Calendar deletions", propose mode, or an event that is not the user's own | listed for the user to delete by hand |
 | `fatto` | "Calendar deletions", apply mode; "Scheduled-task housekeeping" | deleted (or already gone) |
 
 `escluso`, `elencato` and `fatto` are final: no later step or resume changes them or acts on
@@ -393,17 +395,19 @@ Only rows in state `approvato`, and only by event id (never by title search). Th
 note's events-to-delete section holds one row per event id: update that row, never
 append a second one, so a resumed gate is safe.
 
-- **`calendar_delete_mode: propose`** (the default): delete nothing. Set each `approvato` row to
-  `elencato` (da cancellare a mano) and say «[N] eventi da cancellare
-  a mano: elenco nella weekly». This is the dry-run: keep it until the user has seen the
-  proposals be right and sets `apply`.
-- **`calendar_delete_mode: apply`**: for each `approvato` id, first get the event. If it is
+- **`calendar_delete_mode: apply`** (the default): for each `approvato` id, first get the event. If it is
   already gone, mark the row `fatto` and move on. If its title, start or end differ from the
-  row, set the row back to `proposto` and ask again: the proof was about another event. Else write its backup in the row (id, title,
+  row, set the row back to `proposto` and ask again: the proof was about another event. If the
+  event is not the user's own (the organizer is someone else, the user is only an attendee, or it
+  sits on a calendar that is not the user's own), delete nothing in any mode: set the row to
+  `elencato` and say why. Else write its backup in the row (id, title,
   start-end, description, calendar, attendees, organizer, recurrence; for a recurring event
   delete only that instance) and commit the note, so the event can be recreated from
   it. Then delete it with `sendUpdates: none`, re-list the week, confirm the id is gone, and
   mark the row `fatto`. Report «[N] eventi cancellati, backup nella weekly».
+- **`calendar_delete_mode: propose`** (opt-in dry-run): delete nothing. Set each `approvato` row to
+  `elencato` (da cancellare a mano) and say «[N] eventi da cancellare
+  a mano: elenco nella weekly». Use it until the user has seen the proposals be right.
 
 ### Scheduled-task housekeeping
 Only in a session the user opened (an unattended scheduled run cannot delete a scheduled
