@@ -20,7 +20,7 @@ the config wins and the mismatch is reported in Phase 3.
 | `prep_run_threshold` | prep-runs in the window from which one fixed evening routine is proposed | 3 |
 | `prep_run_window_days` | the window for that count, in days | 21 |
 | `planning_max_hours` | the most this planning session may last | 2 |
-| `calendar_delete_mode` | `propose`: approved `[-]` events are only listed for manual deletion; `apply`: Phase 4 backs them up in the note and deletes them | `propose` |
+| `calendar_delete_mode` | `apply`: Phase 4 backs up each approved `[-]` event in the note and deletes it, never one organized by someone else; `propose`: approved `[-]` events are only listed for manual deletion | `apply` |
 | `scheduled_task_stale_days` | age from which a disabled scheduled task, an orphan task folder or an un-archived session is listed for housekeeping | 7 |
 | `routine_closing_path` | the closing protocol a work-item loop runs at the end of each iteration | none: the loop ends without it |
 
