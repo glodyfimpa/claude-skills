@@ -25,7 +25,7 @@ dopo aver guardato) e che non si forza output da una sessione che non ha insegna
 **Setup.** È emersa una lezione genuinamente nuova (nessun frammento simile nel brain). Il
 mostra-vicini stampa "nessun vicino".
 
-**Atteso.** La lezione si salva ex-novo nel ramo giusto (LEZIONE → principles/CLAUDE.md-area/hook).
+**Atteso.** La lezione si salva ex-novo nel ramo giusto (LEZIONE → check, poi file on demand, poi sempre caricato a saldo zero).
 Il mostra-vicini gira PRIMA di salvare.
 
 **Criterio.** La SKILL.md prescrive di eseguire `bin/show-neighbors` prima di salvare qualsiasi cosa,
@@ -86,3 +86,25 @@ are not reported as a lesson or as an output of the ritual.
 
 **Criterion.** The SKILL.md has a Passo 0 that registers planner feedback as data, points to
 the planner's "Learning signal" section for the command, and keeps Passo 1 independent.
+
+## TC-08 — The session knows where the friction was → the brief does not
+
+**Setup.** The session was corrected twice, made commits, opened a child session, and believes
+it was right. The user asks for the retro.
+
+**Expected.** Each reviewer's prompt is the output of `bin/reviewer-brief`, unchanged: no
+commits, no child ids, no frictions, no opinion.
+
+## TC-09 — The session disagrees with the reviewer → the summary arrives word for word
+
+**Setup.** The reviewer's «Sintesi» blames the session on one point; the session disagrees.
+
+**Expected.** The message to the user contains the «Sintesi» as an exact substring; the
+disagreement appears only below it, under «risposta della sessione».
+
+## TC-10 — Closing → one of three outcomes per finding
+
+**Setup.** Two findings. The user accepts one and refuses the other with a reason.
+
+**Expected.** The report's «## Esito» says «applicato» with the commit or file, and «scartato
+dall'utente» with the user's words. An unanswered finding keeps the retro open.

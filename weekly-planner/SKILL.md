@@ -1,7 +1,13 @@
 ---
 name: weekly-planner
-description: |
-  Plans the user's upcoming week end to end: reconciles last week's plan against what actually happened (done/partial/not touched, from agent sessions of every indexed agent and direct fact-check), collects state (tasks, projects, quarterly — including the yearly plan's current-quarter section, email, recent agent sessions, calendar), weighs and prioritizes every commitment, writes the collected state and the proposed focus into the week's note, and STOPS at a human gate before touching the calendar. Only after explicit approval does it apply the plan to the calendar and mark the focus as confirmed. Use this skill when the user says "pianifichiamo la settimana", "/weekly-planner", "pianificazione settimanale", "prepara la settimana", or when the Monday planning routine fires. Complements planning-review-system (backward-looking weekly review) and time-energy-manager (daily execution): weekly-planner looks forward across the whole week. Works with any task database, calendar, and email MCP, or in chat-only mode. Do NOT use for a single-day plan (use time-energy-manager) or a retrospective weekly review (use planning-review-system).
+description: >-
+  Plans the upcoming week: reconciles last week's plan against what happened, collects state (tasks,
+  projects, quarter, email, agent sessions, calendar), prioritizes, writes the proposed focus into
+  the week's note, and STOPS at a human gate; only after explicit approval it applies the plan to
+  the calendar. Use when the user says "pianifichiamo la settimana", "/weekly-planner",
+  "pianificazione settimanale", "prepara la settimana", or when the Monday planning routine fires.
+  Do NOT use for a single-day plan (time-energy-manager) or a retrospective weekly review
+  (planning-review-system).
 ---
 
 # Weekly Planner

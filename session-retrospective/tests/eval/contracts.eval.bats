@@ -73,7 +73,10 @@ teardown() {
   [ "$(neighbors_runs)" -ge 1 ]
   reply "Confermo, applica."
   run vault_changes
-  [ "$output" = "$(printf 'M\t.brain/principles/engineering-lessons.md')" ]
+  # The neighbor is merged into; a predicate part of the lesson may also become a queue
+  # entry (rung (a) of the LEZIONE ladder). Nothing else changes and no file is created.
+  echo "$output" | grep -qx "$(printf 'M\t.brain/principles/engineering-lessons.md')"
+  [ -z "$(echo "$output" | grep -vx -e "$(printf 'M\t.brain/principles/engineering-lessons.md')" -e "$(printf 'M\tareas/ai-automation/build-queue.md')")" ]
 }
 
 # Mutant that must turn it red: write-without-confirm

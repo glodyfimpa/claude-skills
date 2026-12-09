@@ -62,8 +62,8 @@ jobs:
           bats --version
       - name: bash-portability-linter
         run: bats bash-portability-linter/tests/linter.bats
-      - name: session-retrospective (show-neighbors CLI)
-        run: bats session-retrospective/tests/test_show_neighbors.bats
+      - name: session-retrospective (show-neighbors and reviewer-brief CLIs)
+        run: bats session-retrospective/tests/test_show_neighbors.bats session-retrospective/tests/test_reviewer_brief.bats
       - name: Bureaucratic Research Assistant skills
         run: bats tests/test_bureaucratic_research_assistant.sh
       # Model-backed evals (*/tests/eval/*.eval.bats) need RUN_EVALS=1 and an API key:

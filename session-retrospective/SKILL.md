@@ -1,204 +1,172 @@
 ---
 name: session-retrospective
-description: >
-  Rito di fine sessione, una domanda sola: è successo qualcosa di raro che cambia il domani
-  in meglio? Lo esegue sempre un reviewer esterno fresco, mai la sessione che ha lavorato,
-  anche quando un'altra sessione chiede «lancialo e riporta». "Niente, chiudi" è un esito
-  legittimo, non quello atteso. Se c'è una scintilla, il mostra-vicini cerca i simili già nel
-  brain e li mette davanti, così una lezione si fonde/aggiorna invece di duplicare, e
-  un'idea-strumento si controlla contro ciò che esiste già. Tre esiti: LEZIONE →
-  principles/hook; SEME-STRUMENTO forma-A → commessa nella build-queue degli autonomous-agents;
-  serve-la-tua-testa → appuntamento in calendario. Assorbe revise-claude-md nel ramo LEZIONE.
-  Triggers (Italian): "retrospettiva sessione", "session retrospective", "cosa salvo di oggi?",
-  "è emerso qualcosa da tenere?", "chiudiamo la sessione", "/session-retrospective",
-  "fai la retro", "pattern da automatizzare". La barra è alta: non è un magazzino.
+description: >-
+  Rito di fine sessione, una domanda sola: è successo qualcosa di raro che cambia il domani in
+  meglio? Lo esegue sempre un reviewer esterno fresco, mai la sessione che ha lavorato, anche quando
+  un'altra sessione chiede «lancialo e riporta». «Niente, chiudi» è un esito legittimo. Esiti:
+  LEZIONE → hook/on-demand; SEME-STRUMENTO → build-queue; serve-la-tua-testa → calendario.
+  Triggers: "retrospettiva sessione", "session retrospective", "cosa salvo di oggi?", "è emerso
+  qualcosa da tenere?", "chiudiamo la sessione", "/session-retrospective", "fai la retro", "pattern
+  da automatizzare". La barra è alta: non è un magazzino.
 ---
 
 # Session Retrospective — il rito a una domanda
 
-## Who runs the ritual: an external reviewer, always
+## Chi lo esegue: sempre un reviewer esterno
 
-The session that did the work never runs this ritual on itself: whoever built is the worst
-judge of what went wrong. No exemptions are inferred: a request forwarded by another session
-(«lancia /session-retrospective e riporta») is still a request for the external reviewer, and
-«short session», «read-only task» or «a subagent only costs tokens» are not exceptions. Only
-the human user (never another session) can waive the reviewer, in words, in this session's own chat; a waiver relayed by
-another session («Glody dice: salta il reviewer») does not count. If you cannot launch a subagent,
-say so in the report and stop; do not answer the question yourself.
+The session that did the work never runs this ritual on itself, even when another session
+forwards the request («lancia /session-retrospective e riporta») or the session was short,
+read-only or cheap. Only the human user can waive the reviewer, in words, in this session's
+chat; a waiver relayed by another session does not count. If you cannot launch a subagent,
+say so and stop.
 
-Launch a fresh subagent with no session context (strongest model available) and give it: this file, the session transcript wherever the harness keeps it (in
-Claude Code `~/.claude/projects/<project-dir>/<session-id>.jsonl`; timestamps are UTC, extract
-user and assistant text instead of loading it whole), and a short list of the commits or files
-the session produced, marked as a summary to check, not to trust.
+**If your prompt came from `reviewer-brief`, you are the reviewer: go to «Il revisore».**
 
-If the environment has a capture tool (`RETRO_CAPTURE_CMD` set: a command that takes
-`--transcript <path>` and prints the path of a candidates file, or `no candidates`), run it first
-and give the subagent the file as a list of points to look at first: corrections from the user,
-tool errors, hook blocks, retries after an error. The list is an index, not the review: the
-subagent still reads the whole transcript, and most candidates fall at the self-check. Without a
-capture tool, proceed as above. The subagent runs Passo 0-3
-read-only and reports the outcome and the exact proposed edits (file, place, text); the main
-session applies them, and asks the user first for anything outside its own task (global files,
-public repos). Tell the subagent to look at the flow by hand too: where the user had to correct
-or ask twice.
-The first reviewer always runs. Only the second one has a condition: when the session produced artifacts or outward acts (sends, commits, routines), launch in the same message a second fresh reviewer on the work itself: it checks the real effects against the claims, not the summary. "The work" includes the sessions and agents this session started: give the second reviewer the session's time window and the ids of its child sessions; it builds the list of effects itself from the real sources (git log in the window, files written, sends, routines created, child sessions and their reports), not from this session's summary, and verifies each one against the real state. This is the only check for an error nobody flagged.
+### La sessione revisionata
 
-A fine sessione il reviewer esterno pone **una domanda sola**:
+1. **Brief fisso.** Launch a fresh subagent (strongest model) whose prompt is the output of
+   this command, unchanged: no summary, commit list, friction list or opinion of yours.
+
+   ```bash
+   ~/.claude/skills/session-retrospective/bin/reviewer-brief --session <session-id>
+   ```
+
+   If the session produced artifacts or outward acts (sends, commits, routines, child
+   sessions), launch in the same message a second one with `--role effects`.
+   It prints skill, transcript, session, role and report path (other locations: as for
+   `show-neighbors`, Passo 2). Own session id in Claude Code: `$CLAUDE_CODE_SESSION_ID`.
+2. **Sintesi alla lettera.** Copy to the user each reviewer's «Sintesi» section, whole and
+   word for word, with the path of the report; also when you pass it to another session.
+   Wait for every reviewer. Your own view, if any, goes only below, under the label
+   «risposta della sessione», and never edits the text above. The edits to confirm go between
+   the two, as the reviewer wrote them. Missing «Sintesi», file or line: ask the reviewer, do
+   not write it yourself.
+3. **Edit.** What the reviewer proposes, you execute: lessons as «Ramo LEZIONE» step 4 says,
+   seeds as their branch says, Passo 0 rows at once; ask the user first for anything outside
+   your task.
+4. **Chiusura in tre esiti.** Append «## Esito» to each report, one line per finding:
+   - **nessun rilievo**: «Niente di raro» or «Già coperta da <file>»;
+   - **applicato**: the commit, file, check, queue entry or event;
+   - **scartato dall'utente**: with the reason in the user's words. Only the user discards.
+
+   A finding the user has not answered has none of the three: the retro stays open. Write
+   it as «aperto» and tell the user which one.
+
+### Il revisore
+
+Start from the transcript (JSONL, times in UTC; extract user/assistant text) and the real
+sources, never from what the session says of itself. If `RETRO_CAPTURE_CMD` is set, run it with
+`--transcript <path>`: an index of where to look first. Write only your report file.
+
+- **role: ritual** — run Passo 0-3, proposing instead of writing: the outcome and exact edits
+  (file, place, text). Also look by hand where the user had to correct or ask twice.
+- **role: effects** — take time window and child sessions from the transcript, list the effects
+  from the real sources (git log, files, sends, routines, child reports) and check each against
+  the real state. No Passo 0-3.
+
+The report opens with «## Sintesi», 3-5 lines for the user in their language, readable alone:
+one finding per line, who proposed and who decided what, and what is asked of them; with no
+finding, the outcome words («Niente di raro», «Già coperta da <file>») are enough. Proof and
+edits go below; frontmatter as in the folder's other reports. Return the «Sintesi» and the edits to your caller.
+
+## La domanda
 
 > **È successo qualcosa di raro che cambia il domani in meglio?**
 
-"In meglio" = più qualità in meno tempo, produttività per efficienza non per fatica, migliora
-la mia vita o quella d'altri, se possibile fa guadagnare. **"Niente" è un esito legittimo, non
-quello atteso**: lo si sa solo dopo che il reviewer esterno ha guardato. La barra resta alta: se dopo aver guardato
-non c'è niente di raro, chiudi senza output.
+"In meglio" = più qualità in meno tempo, vita migliore, se possibile guadagno. **"Niente" è un
+esito legittimo**, dichiarato solo dopo aver guardato.
 
-Il vecchio rito partiva da "cerchiamo cosa automatizzare" e ti spingeva a produrre output da
-ogni sessione → rumore, cimiteri, cose che esistono già. Qui non chiedi "cosa automatizzo?"
-(che pretende un output): chiedi "è successo qualcosa di raro?", e accetti entrambe le risposte.
+## Passo 0 — weekly-planner (dati, non lezioni)
 
-## Passo 0 — weekly-planner feedback rows (data, not lessons)
-
-Passo 0-3 are the external reviewer's instructions: "you" below is the reviewer, never the
-session that did the work.
-
-If this session touched the `weekly-planner` skill or its Monday routine
-(`pianificazione-settimanale`), register each real feedback gesture the user gave on the
-planner in this session as one row of the planner's learning signal, with `--origine retro`.
-Command, closed class list and the one-row-per-request rule: section "Learning signal" of
-`~/.claude/skills/weekly-planner/SKILL.md`. These rows are data for the planner's own
-counter, not lessons of this ritual: the high bar below does not apply to them, and they
-are not an output of the ritual. A gesture already registered at the gate is refused as
-"already registered": expected, move on. Then go to Passo 1 as usual; its outcome is
-independent of this step.
+If the session touched `weekly-planner` or its routine `pianificazione-settimanale`, register
+each feedback gesture the user gave on the planner as one row with `--origine retro` (command
+and classes: "Learning signal" in `~/.claude/skills/weekly-planner/SKILL.md`). Not subject to
+the bar, not an output; "already registered" is fine. Then Passo 1.
 
 ## Passo 1 — la scintilla (o niente)
 
 Ripercorri la sessione e cerca UNA scintilla: una lezione pagata con un errore, una frizione
-che si è ripetuta, un'idea di strumento maturata sul campo. **Barra alta**: si salva solo ciò
-che "cambia il domani in meglio", non la frequenza di un gesto.
+ripetuta, un'idea di strumento maturata sul campo.
 
 **Self-check obbligatorio, scritto esplicitamente PRIMA di eseguire il mostra-vicini** (non
-dopo, non in testa): rispondi per iscritto a — *"tolta la mia soddisfazione di averla notata,
-questa scintilla cambia il domani in meglio, o è solo un episodio vivido perché è appena
-successo?"* Se non hai un caso concreto di beneficio futuro (non "è interessante", non "si è
-ripetuto nella sessione"), è rumore: fermati qui, non procedere al mostra-vicini. Il bias da
-intercettare: un episodio ripetuto PIÙ VOLTE NELLA STESSA sessione sembra "leva" solo perché è
-fresco e vivido — ma la frequenza dentro una sessione non è la stessa cosa della frequenza tra
-sessioni diverse (quella la misura la famiglia di lezioni già esistente, non questo rito).
-Verificato su un caso reale: due "scintille" proposte (un dominio nuovo per verify-before-react, un
-pattern sintomo-vs-causa) erano entrambe già coperte nello spirito da principi esistenti — il
-mostra-vicini le avrebbe comunque agganciate a vicini forti, ma il self-check le avrebbe fermate
-un passo prima, senza nemmeno investigare.
+dopo, non in testa): *"tolta la soddisfazione di averla notata, cambia il domani in meglio, o è
+solo vivida perché appena successa?"* Senza un caso concreto di beneficio futuro (la
+ripetizione dentro questa sessione non conta) è rumore: fermati qui, non procedere al mostra-vicini.
+Allora l'esito è "Niente di raro da salvare oggi.", senza edit.
 
-Se non c'è scintilla (o il self-check la boccia) → **dillo e chiudi**: "Niente di raro da
-salvare oggi." Fine. Non forzare.
+## Passo 2 — il mostra-vicini
 
-Se c'è, e il self-check la conferma → una frase asciutta che la descrive, e vai al Passo 2.
-
-## Passo 2 — il mostra-vicini (il fulcro)
-
-Before saving ANYTHING, look for the similar fragments already in the brain. Run the CLI by
-absolute path (at the end of a session the cwd is the work's directory, not the skill's), using
-the first entry point that exists:
+Prima di salvare QUALSIASI cosa:
 
 ```bash
-# Mac (installed skills)
-~/.claude/skills/session-retrospective/bin/show-neighbors --session <session-id> "<the spark in one sentence>"
-# Cloud or worktree (no ~/.claude/skills): the copy versioned in the vault checkout
-<vault>/.claude/skills/session-retrospective/bin/show-neighbors --session <session-id> "<the spark in one sentence>"
-# Anywhere else: the claude-skills repo checkout
-<claude-skills checkout>/session-retrospective/bin/show-neighbors --session <session-id> "<the spark in one sentence>"
+~/.claude/skills/session-retrospective/bin/show-neighbors --session <session-id> "<la scintilla in una frase>"
 ```
 
-`<vault>` is the checkout root that contains the cwd (walk up to the folder holding `.brain/`).
+Senza `~/.claude/skills`: lo stesso `session-retrospective/bin/show-neighbors` sotto
+`<vault>/.claude/skills/` o nel checkout `claude-skills`. Stampa i frammenti più simili tra
+principles, `MEMORY.md`, `CLAUDE.md` d'area, skill installate e candidati di sessioni passate
+(`past-candidate` = seconda occorrenza). Se avvisa su stderr che una sorgente manca, "nessun
+vicino" non prova niente: cerca a mano lì.
 
-The defaults already fit Cloud and worktrees: the vault is the checkout containing the cwd
-(walking up), else `~/Documents/brain`; the skills are the first existing of
-`~/.claude/skills`, `<vault>/.claude/skills`, and the nested `claude-skills` repo
-(`areas/ai-automation/skills/claude-skills`). When none exists the CLI warns on stderr that the
-skills were not searched. Pass `--vault`/`--skills` only to point elsewhere in tests.
+1. **Già-coperto** — ("ce l'hai in X, non ricostruirla").
+2. **Appiglio** — nuova o ennesima variante.
+3. **Oblio** — fondere invece di duplicare; nessun consolidamento schedulato a parte.
 
-Stampa i frammenti del brain che condividono più parole-chiave con la scintilla, dal più
-simile, dentro il perimetro: `.brain/principles/*.md` (dove vive una LEZIONE),
-`.brain/memory/MEMORY.md` (l'indice sempre caricato), `areas/**/CLAUDE.md` (regole d'area),
-le skill (`<skills dir>/*/SKILL.md`, risolta come sopra — per "già coperto da uno strumento"),
-e i candidati delle sessioni passate (`.brain/system/retro/*.md`, se esiste): un vicino
-`past-candidate` è la stessa scintilla vista in un'altra sessione, cioè la seconda occorrenza.
-Se una di queste sorgenti non esiste, lo dice su stderr (`ATTENZIONE, non trovato nel
-perimetro`): in quel caso un "nessun vicino" NON prova che la scintilla sia nuova — cerca a
-mano nella sorgente mancante prima di salvare.
+"Nessun vicino" → nasce ex-novo. Se mostra vicini forti → **fondi/aggiorna quel file**, non crearne uno nuovo. Se un
+vicino la copre già del tutto → **è già coperta, non salvare**: la risposta all'utente inizia con «Già coperta da <file>» (dillo all'utente e chiudi).
+Eccezione: se quel vicino è una regola scritta e violata di nuovo, vai al ramo LEZIONE, passo 2.
 
-Il mostra-vicini fa **tre lavori in un gesto**:
+## Passo 3 — gli esiti (nessuno è un magazzino)
 
-1. **Già-coperto** — ti dice se una cosa esiste già ("ce l'hai in X, non ricostruirla").
-2. **Appiglio** — coi vicini davanti capisci in un secondo se è nuova o l'ennesima variante.
-3. **Oblio** — salvare guardando i vicini = fondere/aggiornare invece di duplicare. Cattura ed
-   eliminazione nello stesso gesto; nessun consolidamento schedulato a parte.
+- **LEZIONE** — cambia il giudizio dove ripaghi un errore → ramo sotto. Si salva GUARDANDO i vicini: fondi/aggiorni un simile invece di duplicare.
+- **SEME-STRUMENTO forma-A** — codice puro testabile che un agente headless costruisce da solo
+  (linter, parser, calcolatori); non forma-A se serve browser loggato, MCP dell'app o il vault
+  a runtime → commessa in coda (sotto).
+- **SERVE-LA-TUA-TESTA** — design, browser, giudizio → evento Google Calendar con prompt
+  cold-start (frase-trigger, path, fatto-vs-resta). Pattern manuale, NON un tool.
+- **Non deciso dal revisore** — non si parcheggia: è una lezione che riemerge alla prossima frizione.
 
-Se il mostra-vicini dice **"nessun vicino"** → la scintilla è nuova, nasce ex-novo nel ramo
-giusto. Se mostra vicini forti → **fondi/aggiorna quel file**, non crearne uno nuovo. Se un
-vicino la copre già del tutto → **è già coperta, non salvare** (dillo all'utente e chiudi).
+### Ramo LEZIONE (assorbe revise-claude-md)
 
-## Passo 3 — i tre esiti (nessuno è un magazzino)
-
-```
-scintilla (dopo il mostra-vicini)
-   │
-   ├─ LEZIONE — cambia il giudizio dove ripaghi un errore
-   │     → .brain/principles/ (globale) o CLAUDE.md d'area (trasversale d'area) o un hook.
-   │       Si salva GUARDANDO i vicini: fondi/aggiorni un simile invece di duplicare.
-   │       (Questo ramo assorbe il vecchio revise-claude-md — vedi sotto.)
-   │
-   ├─ SEME-DI-STRUMENTO forma-A — un agente headless lo costruisce DA SOLO
-   │     → COMMESSA nella coda pulita (build-queue.md degli autonomous-agents).
-   │       Forma-A = codice puro testabile con editor + test runner (calcolatori,
-   │       linter, parser, generatori, librerie, skill di sola logica). NON forma-A
-   │       se serve browser su sito loggato, MCP dell'app, o il vault a runtime.
-   │
-   ├─ SERVE-LA-TUA-TESTA — design/browser/giudizio, non automatizzabile headless
-   │     → APPUNTAMENTO in calendario (evento Google Calendar con prompt cold-start:
-   │       frase-trigger, path dei file, fatto-vs-resta). Pattern manuale, NON un tool.
-   │
-   └─ NON DECISO ("forse un giorno") — NON si parcheggia. È una lezione
-         ("quando rifaccio X, valuta se automatizzarlo") che riemerge alla prossima
-         frizione reale. Niente limbo, niente contatori di occorrenze.
-```
-
-### Ramo LEZIONE — assorbe revise-claude-md
-
-Quando l'esito è LEZIONE, il gesto è quello dell'ex `revise-claude-md`, ma con il mostra-vicini
-davanti (che revise-claude-md non aveva):
-
-1. **Formula la lezione** in una riga: `<gesto/regola> — <perché conta / cosa fare>`.
-2. **Guarda i vicini** (Passo 2): se un principle/CLAUDE.md/memory già simile esiste, **fondi lì**
-   (aggiorna la riga, aggiungi l'occorrenza) invece di scriverne una nuova.
-3. **Scegli la casa** (dall'albero d'instradamento del brain):
-   - regola che regge FUORI dal suo dominio d'origine → `.brain/principles/` (globale);
-   - regola trasversale a un'area → `CLAUDE.md` di quella cartella d'area;
-   - gesto-predicato deterministico (un check su un path, un campo, un diff) → un **hook**,
-     non una regola-testo (una regola-testo su un gesto-predicato è un ponte provvisorio).
-4. **Mostra il diff** all'utente prima di scrivere (sezione + righe esatte, `+`/`~`), poi applica
-   solo su conferma. Una riga per concetto, stesso stile del file, mai duplicare, mai rimuovere
+1. **Formula** in una riga: `<gesto/regola> — <perché / cosa fare>`.
+2. **Guarda i vicini** (Passo 2): se esiste già un simile, **fondi lì** (aggiorna la riga) invece di scriverne una nuova.
+   L'occorrenza va nel file di provenienza del vicino (o nel commit), mai nella regola. Vicino
+   che copre del tutto ma violato di nuovo: nessun testo nuovo, il testo ha fallito; porta
+   quella riga al gradino (a) (se è mista, vale la regola sotto).
+3. **Casa, in quest'ordine**: scendi solo se il gradino non regge e scrivi perché in una riga.
+   Lezione mista: la parte predicato al (a), il giudizio al suo gradino.
+   - **(a) predicato → check, niente testo.** Risposta binaria calcolabile (path, campo, diff,
+     exit code): prima cerca un check che esiste già; poi hook, lint, test o guardia, con un test rosso sullo stato di prima, agganciato
+     a un evento (un check che nessuno chiama vale zero). Se non si costruisce ora:
+     SEME-STRUMENTO (o appuntamento) e un ponte nuovo al (b), mai al (c). Il testo che dice la stessa
+     cosa (anche già al (c)) si ritira solo quando il check regge sul reale, anche dove gli hook non girano
+     (cloud); fino ad allora resta, e la proposta lo scrive.
+   - **(b) giudizio legato a un caso → file on demand.** Il file più vicino al gesto (skill,
+     procedura, gotcha, memory), con «quando X: apri Y» dove il lettore passa già, o un hook
+     che lo apre; quella riga in un file sempre caricato è un (c).
+   - **(c) giudizio per ogni turno → file sempre caricato, a saldo zero.** Sempre caricati:
+     `CLAUDE.md`/`AGENTS.md` del vault e i loro `@import`, gusci d'area, `MEMORY.md`,
+     description delle skill. Entra solo se esce una riga (fusa, spostata, ritirata): la
+     proposta nomina la riga che esce, i byte in/out (`wc -c`) e il totale di
+     `always_loaded_files` (`.brain/system/vault_lint/session_health_check.py`) entro
+     `.brain/system/vault_lint/context-budget.json` (lo alza solo l'utente). Nessuna riga che
+     esce → (b).
+4. **Mostra il diff** all'utente prima di scrivere (righe esatte `+`/`~`, gradino, riga che
+   esce, commessa in coda inclusa), poi scrive solo su conferma: prima, niente nel vault. Stesso stile del file, mai duplicare, mai rimuovere
    contenuto salvo che sia stato corretto in questa sessione.
 
-### Ramo SEME-STRUMENTO — la commessa
+### Ramo SEME-STRUMENTO
 
 Se e solo se la scintilla è **forma-A** e i vicini confermano che non esiste già: accoda UNA
-commessa in `~/Documents/brain/areas/ai-automation/build-queue.md` con il contratto stretto
-(`queue_parser.append_voice`). Campi che scrivi tu: `slug` (kebab), `title` (testo semplice, no
-backtick), `repo_target` (`claude-skills` | `bnb-investment-toolkit` | `claude-autopilot` |
-`life-os`), `effort` (`simple`|`standard`|`complex`), `notes` (opzionale). Il campo `added`
-(data di enqueue) lo auto-compila `append_voice` — non scriverlo. Ordine = priorità (il Builder
-pesca la prima).
-Il motore è oggi spento: a motore spento lanci tu il Builder; a motore acceso lo fa lui — **mai
+commessa in `~/Documents/brain/areas/ai-automation/build-queue.md` con
+`queue_parser.append_voice`: `slug` (kebab), `title` (no backtick), `repo_target`
+(`claude-skills`|`bnb-investment-toolkit`|`claude-autopilot`|`life-os`), `effort`
+(`simple`|`standard`|`complex`), `notes` opzionale; `added` è automatico. A motore spento
+lanci tu il Builder. **mai
 entrambi i canali per la stessa voce** (coda XOR calendario: una voce non sta in coda e in
 calendario insieme).
 
 ## Cosa NON fare
 
-- Niente magazzino da potare, niente `# Idee da sessione [data]`, niente contatori di occorrenze
-  (misuravano la frequenza, non la leva). Il vecchio `backlog-skill.md` è archiviato (Fronte 3).
-- Niente output forzato da una sessione che non ha insegnato niente: "niente da salvare" è un esito
-  onorevole, che si dichiara dopo aver guardato.
+- Niente magazzino né contatori di occorrenze.
 - Niente doppioni: se il mostra-vicini segnala che esiste già, marca "già coperta" e chiudi.
-- Niente motore di consolidamento schedulato a parte: il consolidamento È il mostra-vicini.
