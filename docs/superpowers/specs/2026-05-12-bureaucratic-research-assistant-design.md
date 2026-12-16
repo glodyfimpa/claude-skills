@@ -53,15 +53,15 @@ Fonte di verità per i dati identificativi usati in qualsiasi form PA. Evita di 
 ```
 # Profilo personale — Glody Fimpa
 CF: [da completare]
-Nome: Glody
-Cognome: Fimpa
+Nome: [da completare]
+Cognome: [da completare]
 Data nascita: [da completare]
 Comune nascita: [da completare]
 Documento: [tipo] n. [numero] rilasciato [data] da [ente]
 Indirizzo residenza: [da completare]
 PEC: [da completare]
 Telefono: [da completare]
-Email: glodyfimpa@gmail.com
+Email: [da completare]
 ```
 
 **`references/bnb-property/structure.md`**
