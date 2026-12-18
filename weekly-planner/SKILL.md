@@ -212,7 +212,7 @@ unresolved captures from Phase 1a. An old open item is not high priority for bei
    subagent (output approved in ~15min) → real user-time ~1-1.5h scattered. Always separate
    machine-time (mine + subagent, runs while the user does other things) from user-time
    (checkpoints) and weigh the event ONLY on the second (Theory of Constraints: the plan's
-   capacity is the capacity of its constraint, the user's attention).
+   capacity is the capacity of its constraint, the user's attention). Agent work (machine-time) gets no start hour in the plan: write it «entro <deadline>, dopo <dependency>», never «ore HH:MM»; it starts as soon as its inputs exist (rule «Le [D] riempiono la giornata»).
 3. **Load type** — **delegated** (a person or an agent owns it end to end; the user only
    spends the 10-15 minute checkpoint) vs **handoff** (an LLM carries it with little
    supervision: a message, an extraction, a routine to launch, the code part of an assisted

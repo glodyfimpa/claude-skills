@@ -56,6 +56,7 @@ INPUT: url portale, profilo utente (da pa-data-vault)
 2. NAVIGAZIONE
    - Apri url portale con browser adapter (Tier 1 → 2 → 3)
    - La sessione autenticata arriva dal browser component (spec in progress: areas/ai-automation/docs/superpowers/specs/2026-10-07-browser-component-design.md); il login al portale (CIE/SPID) lo fa sempre Glody a mano. L'agente non digita mai credenziali, CAPTCHA o 2FA.
+   - Digita nei campi solo valori presenti nella fonte (documento, `pa-data-vault`, richiesta di Glody); un valore mancante o dedotto: lascia il campo vuoto e chiedi.
    - Se il portale mostra il login: STOP con allarme bloccante a Glody (e' presente), checkpoint, riprendi dal checkpoint quando dice "fatto"
    - Naviga al form target
 

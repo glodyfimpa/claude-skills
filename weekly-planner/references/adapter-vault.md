@@ -19,6 +19,9 @@ PY="env PYTHONPATH=$V/.brain/system $V/.brain/system/.venv/bin/python"
 
 If the venv is missing, every helper operation fails: report it, never emulate the helper.
 
+The planning rule «Le [D] riempiono la giornata» (agent work gets no start hour) lives in
+`<vault_path>/areas/glody/procedure/regole-di-pianificazione.md`.
+
 ## Notes and their sections (the rhythm contract)
 
 | Name in SKILL.md | In the vault |
